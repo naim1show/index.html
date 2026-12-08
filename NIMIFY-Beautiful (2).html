@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090d" />
+  <title>NIMIFY — Your music universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+ :root {
+  --bg: #09090d; --panel: #111117; --panel-2: #17171f; --panel-3: #20202a;
+  --text: #f5f3f8; --muted: #92909e; --subtle: #656372; --purple: #b78aff;
+  --pink: #ed8fc9; --line: rgba(255,255,255,.075); --font: "DM Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; padding-bottom: 106px; }
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; }
+.app-shell { display: grid; grid-template-columns: 244px minmax(0,1fr); min-height: calc(100vh - 106px); }
+.sidebar { background: #0d0d12; border-right: 1px solid var(--line); padding: 30px 18px 20px; display: flex; flex-direction: column; min-height: calc(100vh - 106px); position: sticky; top: 0; height: calc(100vh - 106px); }
+.brand { display:flex; align-items:center; gap:12px; padding: 0 13px; color:var(--text); text-decoration:none; font:700 25px "Space Grotesk",sans-serif; letter-spacing:-1.5px; }
+.brand-light { color:var(--purple); }
+.brand-mark { height:25px; display:flex; align-items:center; gap:3px; }
+.brand-mark i { width:4px; border-radius:5px; background:linear-gradient(180deg,#e8b5ff,#9a6aff); display:block; }
+.brand-mark i:nth-child(1),.brand-mark i:nth-child(4){height:12px}.brand-mark i:nth-child(2){height:23px}.brand-mark i:nth-child(3){height:17px}
+.main-nav { margin-top: 48px; display:grid; gap:7px; }
+.nav-link { width:100%; border:0; background:transparent; color:#9997a4; padding:12px 14px; border-radius:9px; display:flex; align-items:center; gap:15px; text-align:left; font-weight:600; font-size:13px; transition:.2s; }
+.nav-link:hover,.nav-link.active { background:#1a1722; color:#fff; }
+.nav-link.active { box-shadow: inset 2px 0 var(--purple); }
+.nav-icon { width:18px; text-align:center; font-size:20px; color:#aaa5b5; }
+.heart-icon { color:#d18bcb; }
+.sidebar-section { margin-top:38px; }
+.section-heading { color:#686675; font-size:10px; font-weight:700; letter-spacing:1.7px; padding:0 14px 13px; }
+.sidebar-bottom { margin-top:auto; }
+.mini-note { display:flex; gap:11px; align-items:center; background:linear-gradient(120deg,#21172b,#17151e); border:1px solid rgba(183,138,255,.13); padding:13px 11px; border-radius:12px; }
+.note-orb { display:grid; place-items:center; flex:0 0 32px; height:32px; border-radius:50%; background:#332344; color:#d9b2ff; }
+.mini-note strong,.mini-note small { display:block; }.mini-note strong{font-size:11px}.mini-note small{font-size:10px;color:var(--muted);margin-top:4px}
+.sidebar-footer { color:#555360; font-size:8px; letter-spacing:1.4px; margin:19px 5px 0; }.sidebar-footer span{color:var(--purple);padding:0 4px}
+.main-content { min-width:0; padding:0 44px 60px; max-width:1600px; width:100%; margin:auto; }
+.topbar { height:83px; display:flex; justify-content:space-between; align-items:center; }
+.topbar-left,.topbar-right { display:flex; align-items:center; gap:12px; }
+.icon-button { border:0; width:32px; height:32px; border-radius:50%; background:#191920; color:#d5d1dc; font-size:23px; line-height:1; }
+.icon-button:hover { background:#292632; }
+.topbar-right { gap:10px; }.online-label{font-size:9px;letter-spacing:1.4px;color:#8e8a99;font-weight:700}
+.status-dot {width:6px;height:6px;background:#9cdbad;border-radius:50%;box-shadow:0 0 10px #9cdbad}
+.avatar {width:31px;height:31px;border-radius:50%;border:1px solid #5a416f;background:linear-gradient(135deg,#3b284b,#17131e);font-weight:700;color:#e6c8ff;margin-left:12px}
+.mobile-menu { display:none; }
+.hero { min-height:370px; background:radial-gradient(ellipse at 70% 50%,rgba(114,65,147,.20),transparent 42%),linear-gradient(115deg,#17121e,#111117 64%); border:1px solid rgba(198,153,255,.12); border-radius:18px; padding:48px 54px; display:flex; position:relative; overflow:hidden; align-items:center; }
+.hero-copy { position:relative; z-index:2; width:55%; }
+.eyebrow { color:#c19be9; font-size:9px; font-weight:700; letter-spacing:2px; display:flex; align-items:center; gap:9px; }
+.eyebrow-line { width:24px; height:1px; background:#b78aff; }
+.hero h1 { font:700 clamp(52px,6vw,78px)/.98 "Space Grotesk",sans-serif; letter-spacing:-5px; margin:22px 0 17px; }
+.hero h1 span { color:var(--purple); }
+.hero-copy p { color:#a7a2b1; font-size:13px; line-height:1.8; max-width:360px; margin:0 0 24px; }
+.primary-button { border:0; border-radius:30px; background:linear-gradient(100deg,#c49aff,#e6a4d4); color:#17101e; font-size:12px; font-weight:700; padding:13px 21px; box-shadow:0 8px 28px rgba(185,132,255,.18); transition:transform .2s,box-shadow .2s; }
+.primary-button:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(185,132,255,.28); }.primary-button span{margin-right:8px}
+.hero-art { position:absolute; right:7%; top:50%; transform:translateY(-50%); width:340px; height:310px; display:grid;place-items:center; }
+.hero-glow { position:absolute; width:250px;height:250px;border-radius:50%;background:#9659bd;filter:blur(85px);opacity:.25; }
+.hero-ring { position:absolute;border:1px solid rgba(215,176,255,.23);border-radius:50%;transform:rotate(-25deg); }
+.ring-one{width:300px;height:205px}.ring-two{width:250px;height:290px;transform:rotate(35deg)}
+.hero-image-wrap { width:220px;height:220px;border-radius:50%;overflow:hidden;border:7px solid rgba(255,255,255,.08);box-shadow:0 20px 80px #000;position:relative;z-index:1; }
+.hero-image-wrap img { width:100%;height:100%;object-fit:cover;filter:saturate(.7) hue-rotate(15deg); }
+.floating-tag { position:absolute;z-index:2;background:rgba(22,18,29,.84);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px);border-radius:30px;padding:10px 13px;font-size:8px;letter-spacing:1.4px;color:#e4d6f0; }
+.tag-top{top:30px;right:0}.tag-bottom{bottom:24px;left:0}
+.equalizer{display:inline-flex;align-items:center;gap:2px;height:10px;margin-right:7px}.equalizer i{width:2px;background:#d9a5ff;border-radius:2px}.equalizer i:nth-child(1){height:5px}.equalizer i:nth-child(2){height:10px}.equalizer i:nth-child(3){height:7px}
+.content-section { margin-top:39px; }
+.section-title-row { display:flex;justify-content:space-between;align-items:end;margin-bottom:17px;gap:15px; }
+.small-eyebrow { font-size:8px;letter-spacing:1.7px;color:#8f7aa6; }
+h2 { font:600 22px "Space Grotesk",sans-serif;letter-spacing:-.6px;margin:7px 0 0; }
+.artist-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.artist-card { text-align:left;background:#121219;border:1px solid var(--line);border-radius:13px;padding:12px;display:grid;grid-template-columns:92px 1fr;grid-template-rows:1fr auto;column-gap:15px;align-items:center;transition:.2s; }
+.artist-card:hover { background:#1a1721;transform:translateY(-2px);border-color:rgba(183,138,255,.3); }
+.artist-image { grid-row:span 2;width:92px;height:92px;border-radius:9px;overflow:hidden;position:relative;background:#34243d; }
+.artist-image img { width:100%;height:100%;object-fit:cover;opacity:.75; }.weeknd-image img{filter:hue-rotate(300deg) saturate(1.3)}.lana-image img{filter:sepia(.3) hue-rotate(280deg)}
+.artist-initial { position:absolute;inset:0;display:grid;place-items:center;font:700 43px "Space Grotesk";color:#fff;text-shadow:0 2px 20px #000; }
+.artist-name { align-self:end;font-weight:700;font-size:15px; }.artist-caption{align-self:start;color:#817d8d;font-size:8px;letter-spacing:1.2px;margin-top:6px}
+.text-button { background:none;border:0;color:#aaa4b4;font-size:11px;font-weight:600; }.text-button span{color:var(--purple);margin-left:5px}
+.track-list { display:grid; }
+.track-row { display:grid;grid-template-columns:38px minmax(0,1fr) 90px 35px;align-items:center;gap:13px;padding:9px 10px;border-radius:9px;transition:.2s;min-width:0; }
+.track-row:hover { background:#17171f; }.track-row.playing { background:#1b1723; }
+.track-cover { width:38px;height:38px;object-fit:cover;border-radius:6px;background:#25202c; }
+.track-meta { min-width:0; }.track-meta strong,.track-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-meta strong{font-size:12px;font-weight:600}.track-meta span{font-size:10px;color:#8d8997;margin-top:4px}
+.track-album { color:#777482;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.row-actions { display:flex;align-items:center;justify-content:flex-end;gap:12px; }.row-play,.row-like{border:0;background:none;color:#9692a0;font-size:16px;padding:5px}.row-play{opacity:0}.track-row:hover .row-play,.track-row.playing .row-play{opacity:1}.row-play:hover,.row-like:hover,.row-like.liked{color:#d6a5ff}
+.mood-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:13px; }
+.mood-card { min-height:118px;border:1px solid var(--line);border-radius:12px;padding:17px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;transition:.2s; }
+.mood-card:hover{transform:translateY(-3px);filter:brightness(1.15)}.mood-card>span{font-size:21px}.mood-card strong{font-size:13px}.mood-card small{font-size:10px;color:#b0aab9}
+.mood-purple{background:linear-gradient(120deg,#332342,#1c1824)}.mood-red{background:linear-gradient(120deg,#46212a,#21171d)}.mood-blue{background:linear-gradient(120deg,#202e43,#171b27)}
+.view { display:none; }.view.active-view{display:block}
+.page-heading { padding:45px 0 24px; }.page-heading h1{font:700 45px "Space Grotesk";letter-spacing:-2px;margin:10px 0 7px}.page-heading p{color:var(--muted);font-size:12px;margin:0}
+.search-box { height:55px;border:1px solid rgba(190,150,230,.2);background:#15141c;border-radius:10px;display:flex;align-items:center;padding:0 17px;gap:13px;max-width:720px; }.search-box>span{font-size:26px;color:#b78aff}.search-box input{background:none;border:0;outline:0;color:#fff;flex:1;font-size:13px;min-width:0}.search-box kbd{font-size:8px;color:#777283;border:1px solid #3a3544;border-radius:4px;padding:4px 6px}
+.search-results-heading{margin-top:34px;align-items:center}.search-results-heading h2{margin:0}.muted{color:var(--muted);font-size:10px}
+.library-tabs{display:flex;gap:8px;margin:3px 0 20px}.chip{border:1px solid var(--line);background:#15151c;border-radius:30px;padding:8px 15px;font-size:10px;color:#aaa5b3}.chip.active,.chip:hover{background:#d4b1f5;color:#1b1420;border-color:transparent;font-weight:700}
+.heading-heart{color:#d28bc9;font-size:32px}
+.artist-hero{height:245px;border-radius:15px;margin:12px 0 35px;padding:30px;display:flex;flex-direction:column;justify-content:end;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(9,9,13,.95),rgba(9,9,13,.35)),url("https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=85") center/cover; }
+.artist-hero.lana-hero{background-image:linear-gradient(90deg,rgba(9,9,13,.95),rgba(9,9,13,.35)),url("https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85")}
+.artist-hero .eyebrow{position:relative}.artist-hero h1{font:700 48px "Space Grotesk";margin:9px 0 3px;letter-spacing:-2px}.artist-hero p{font-size:11px;color:#d0cbd6;margin:0}
+.compact{padding:10px 16px;font-size:10px}
+.empty-state{padding:30px 12px;color:#8f8999;font-size:12px;text-align:center;border:1px dashed #302b38;border-radius:10px}
+.player { position:fixed;z-index:20;bottom:0;left:0;right:0;height:91px;background:rgba(15,15,21,.97);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.09);display:grid;grid-template-columns:minmax(190px,1fr) minmax(250px,1.2fr) minmax(150px,1fr);align-items:center;padding:0 25px;gap:20px; }
+.now-playing{display:flex;align-items:center;gap:11px;min-width:0}.cover-placeholder{width:48px;height:48px;border-radius:7px;background:linear-gradient(135deg,#39244a,#17131e);display:grid;place-items:center;font:700 20px "Space Grotesk";color:#d9b7ff;flex-shrink:0;background-size:cover;background-position:center}
+.now-text{min-width:0}.now-text strong,.now-text span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-text strong{font-size:11px}.now-text span{font-size:9px;color:#8d8997;margin-top:5px}
+.like-button{border:0;background:none;color:#8d8997;font-size:20px;margin-left:4px}.like-button.liked{color:#d69ad5}
+.player-center{max-width:510px;width:100%;justify-self:center}.player-controls{display:flex;align-items:center;justify-content:center;gap:20px}.control-button{border:0;background:none;color:#8c8796;font-size:15px;padding:4px}.control-button:hover,.control-button.active{color:#d2a5ff}.play-button{border:0;background:#f0e8f8;color:#19131e;width:32px;height:32px;border-radius:50%;font-size:12px;padding-left:3px}.play-button:hover{transform:scale(1.06)}
+.progress-row{display:flex;align-items:center;gap:9px;margin-top:9px}.progress-row span{font-size:8px;color:#85808e;min-width:25px;text-align:center}.progress-row input,.player-extra input{width:100%;height:3px;accent-color:#c59af0;cursor:pointer}
+.player-extra{display:flex;justify-content:flex-end;align-items:center;gap:10px;color:#8e8997}.player-extra input{max-width:100px}
+.toast{position:fixed;z-index:40;bottom:110px;left:50%;transform:translate(-50%,10px);background:#282132;border:1px solid #59436c;color:#eee5f7;padding:10px 16px;border-radius:30px;font-size:11px;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){.main-content{padding:0 28px 50px}.hero{padding:38px}.hero-art{right:3%;transform:translateY(-50%) scale(.85)}.player{grid-template-columns:minmax(150px,1fr) minmax(220px,1.3fr) 100px;padding:0 16px;gap:10px}.player-extra input{max-width:65px}}
+@media(max-width:760px){body{padding-bottom:145px}.app-shell{display:block;min-height:calc(100vh - 145px)}.sidebar{position:fixed;z-index:30;left:-260px;top:0;height:100vh;width:244px;transition:left .25s;box-shadow:15px 0 45px #0008}.sidebar.open{left:0}.main-content{padding:0 18px 40px}.topbar{height:65px}.mobile-menu{display:block;font-size:15px}.back-button{display:none}.hero{min-height:500px;align-items:flex-start;padding:34px 25px}.hero-copy{width:100%}.hero h1{font-size:62px}.hero-art{top:auto;bottom:-15px;right:50%;transform:translateX(50%) scale(.72);transform-origin:bottom center}.artist-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr}.mood-card{min-height:95px}.track-row{grid-template-columns:38px minmax(0,1fr) 35px;gap:10px}.track-album{display:none}.row-actions{gap:3px}.row-play{opacity:1}.page-heading{padding:35px 0 20px}.page-heading h1{font-size:38px}.player{height:139px;grid-template-columns:1fr auto;grid-template-rows:55px 55px;gap:0 10px;padding:10px 14px 12px}.now-playing{grid-column:1;grid-row:1}.player-center{grid-column:1/3;grid-row:2;max-width:none}.player-controls{gap:23px}.player-extra{grid-column:2;grid-row:1}.player-extra input{display:none}.player-extra span{display:none}.progress-row{margin-top:5px}.player .cover-placeholder{width:42px;height:42px}.toast{bottom:150px}.artist-hero{height:220px}.artist-hero h1{font-size:38px}}
+@media(max-width:390px){.hero h1{font-size:54px}.hero{min-height:470px}.hero-art{transform:translateX(50%) scale(.62)}.online-label{display:none}.artist-card{grid-template-columns:75px 1fr}.artist-image{width:75px;height:75px}.player-controls{gap:16px}}
+
+  
+/* NIMIFY visual refresh */
+.hero{background:linear-gradient(90deg,rgba(10,8,15,.98) 0%,rgba(15,10,22,.83) 48%,rgba(15,10,22,.28) 100%),url("https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=90") center 45%/cover!important;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.hero-image-wrap{border-color:rgba(255,255,255,.16);box-shadow:0 22px 85px rgba(0,0,0,.65),0 0 45px rgba(183,138,255,.18)}
+.artist-card{background:linear-gradient(135deg,rgba(35,25,45,.96),rgba(17,17,24,.98));border-color:rgba(183,138,255,.13);min-height:120px}
+.artist-card:hover{border-color:rgba(205,163,255,.48);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+.artist-image{width:100px;height:100px;border-radius:12px}
+.artist-image img{opacity:.9;transition:transform .35s}.artist-card:hover .artist-image img{transform:scale(1.08)}
+.artist-initial{background:linear-gradient(0deg,rgba(9,7,13,.38),transparent 70%);font-size:38px}
+.track-row{padding:11px 12px;border:1px solid transparent}.track-row:hover{border-color:rgba(183,138,255,.13)}
+.track-cover{width:44px;height:44px;border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,.22)}
+.mood-card{position:relative;overflow:hidden;min-height:130px}.mood-card:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-28px;bottom:-50px;background:rgba(255,255,255,.08);filter:blur(2px)}
+.player-bar{box-shadow:0 -12px 45px rgba(0,0,0,.3)}
+@media(max-width:760px){.artist-image{width:76px;height:76px}.artist-card{grid-template-columns:76px 1fr}.hero{background-position:58% center!important}}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Nimify home">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span>NIMI<span class="brand-light">FY</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span> Home</button>
+        <button class="nav-link" data-view="search"><span class="nav-icon">⌕</span> Search</button>
+        <button class="nav-link" data-view="library"><span class="nav-icon">▤</span> Your library</button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-heading">YOUR COLLECTION</div>
+        <button class="nav-link" data-view="liked"><span class="nav-icon heart-icon">♥</span> Liked songs</button>
+        <button class="nav-link" data-view="weeknd"><span class="nav-icon">♫</span> The Weeknd</button>
+        <button class="nav-link" data-view="lana"><span class="nav-icon">♫</span> Lana Del Rey</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="mini-note">
+          <span class="note-orb">✦</span>
+          <div><strong>Your night, your sound.</strong><small>Made for the main character.</small></div>
+        </div>
+        <div class="sidebar-footer">NIMIFY <span>•</span> MUSIC FOR YOUR MOOD</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu icon-button" id="menuBtn" aria-label="Open menu">☰</button>
+          <button class="icon-button back-button" aria-label="Go back" id="backBtn">‹</button>
+          <button class="icon-button" aria-label="Go forward" id="forwardBtn">›</button>
+        </div>
+        <div class="topbar-right">
+          <span class="status-dot"></span><span class="online-label">YOUR MUSIC SPACE</span>
+          <button class="avatar" title="Your profile">N</button>
+        </div>
+      </header>
+
+      <section class="view active-view" id="homeView">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> WELCOME TO YOUR UNIVERSE</div>
+            <h1>Feel every<br><span>note.</span></h1>
+            <p>Some songs just understand you. Find your sound, follow the feeling, and stay awhile.</p>
+            <button class="primary-button" id="mixButton"><span>▶</span> Play your mix</button>
+          </div>
+          <div class="hero-art">
+            <div class="hero-glow"></div>
+            <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
+            <div class="hero-image-wrap">
+              <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85" alt="Dreamy purple night sky" />
+            </div>
+            <div class="floating-tag tag-top">✦ YOUR SOUNDTRACK</div>
+            <div class="floating-tag tag-bottom"><span class="equalizer"><i></i><i></i><i></i></span> MADE FOR THE MOMENT</div>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="section-title-row"><div><div class="eyebrow small-eyebrow">START WITH YOUR FAVORITES</div><h2>Artists in your orbit</h2></div></div>
+          <div class="artist-grid">
+            <button class="artist-card" data-artist="The Weeknd">
+              <div class="artist-image weeknd-image"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=600&q=85" alt="Concert lights" /><span class="artist-initial">W</span></div>
+              <span class="artist-name">The Weeknd</span><span class="artist-caption">AFTER HOURS • POP</span>
+            </button>
+            <button class="artist-card" data-artist="Lana Del Rey">
+              <div class="artist-image lana-image"><img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=600&q=85" alt="Dreamy concert lights" /><span class="artist-initial">L</span></div>
+              <span class="artist-name">Lana Del Rey</span><span class="artist-caption">DREAM POP • INDIE</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="section-title-row">
+            <div><div class="eyebrow small-eyebrow">A LITTLE OBSESSED</div><h2>Popular right now</h2></div>
+            <button class="text-button" data-view="library">View all <span>→</span></button>
+          </div>
+          <div class="track-list" id="homeTracks"></div>
+        </div>
+
+        <div class="content-section mood-section">
+          <div class="section-title-row"><div><div class="eyebrow small-eyebrow">PICK A FEELING</div><h2>Set the mood</h2></div></div>
+          <div class="mood-grid">
+            <button class="mood-card mood-purple" data-mood="night"><span>☾</span><strong>Late night</strong><small>For 2 AM thoughts</small></button>
+            <button class="mood-card mood-red" data-mood="intense"><span>✦</span><strong>Main character</strong><small>Turn it all the way up</small></button>
+            <button class="mood-card mood-blue" data-mood="dreamy"><span>☁</span><strong>Dream state</strong><small>Somewhere in between</small></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="searchView">
+        <div class="page-heading"><div class="eyebrow small-eyebrow">FIND YOUR NEXT FAVORITE</div><h1>Search</h1><p>Artists, tracks, late-night anthems. It's all here.</p></div>
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="What do you want to listen to?" autocomplete="off"><kbd>ENTER</kbd></label>
+        <div class="section-title-row search-results-heading"><h2 id="searchHeading">Made for you</h2><span class="muted" id="searchCount"></span></div>
+        <div class="track-list" id="searchTracks"></div>
+      </section>
+
+      <section class="view" id="libraryView">
+        <div class="page-heading"><div class="eyebrow small-eyebrow">ALL YOUR SOUNDS IN ONE PLACE</div><h1>Your library</h1><p>Your favorites, ready whenever you are.</p></div>
+        <div class="library-tabs"><button class="chip active" data-library="all">All tracks</button><button class="chip" data-library="weeknd">The Weeknd</button><button class="chip" data-library="lana">Lana Del Rey</button></div>
+        <div class="track-list" id="libraryTracks"></div>
+      </section>
+
+      <section class="view" id="likedView">
+        <div class="page-heading"><div class="eyebrow small-eyebrow">THE ONES YOU KEEP CLOSE</div><h1>Liked songs <span class="heading-heart">♥</span></h1><p>Your personal collection of repeat-worthy tracks.</p></div>
+        <div class="track-list" id="likedTracks"></div>
+      </section>
+
+      <section class="view" id="artistView">
+        <div class="artist-hero" id="artistHero"></div>
+        <div class="section-title-row"><div><div class="eyebrow small-eyebrow">THE DISCOGRAPHY STARTS HERE</div><h2>Popular tracks</h2></div><button class="primary-button compact" id="playArtistButton">▶ Play artist</button></div>
+        <div class="track-list" id="artistTracks"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="player">
+    <div class="now-playing">
+      <div class="cover-placeholder" id="playerCover">N</div>
+      <div class="now-text"><strong id="nowTitle">Choose a song</strong><span id="nowArtist">Your next favorite is waiting</span></div>
+      <button class="like-button" id="playerLike" aria-label="Like song">♡</button>
+    </div>
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="control-button" id="shuffleBtn" title="Shuffle">⤨</button>
+        <button class="control-button" id="prevBtn" title="Previous">|◀</button>
+        <button class="play-button" id="playBtn" title="Play">▶</button>
+        <button class="control-button" id="nextBtn" title="Next">▶|</button>
+        <button class="control-button" id="repeatBtn" title="Repeat">↻</button>
+      </div>
+      <div class="progress-row"><span id="currentTime">0:00</span><input type="range" id="progress" min="0" max="100" value="0" aria-label="Track progress"><span id="duration">0:00</span></div>
+    </div>
+    <div class="player-extra"><span>♫</span><input type="range" id="volume" min="0" max="1" step="0.01" value="0.75" aria-label="Volume"></div>
+    <audio id="audio" preload="none"></audio>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+const initialTracks = [
+  { id:"weeknd-blinding", title:"Blinding Lights", artist:"The Weeknd", album:"After Hours", query:"The Weeknd Blinding Lights", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-summertime", title:"Summertime Sadness", artist:"Lana Del Rey", album:"Born to Die", query:"Lana Del Rey Summertime Sadness", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"weeknd-starboy", title:"Starboy", artist:"The Weeknd", album:"Starboy", query:"The Weeknd Starboy", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-young", title:"Young and Beautiful", artist:"Lana Del Rey", album:"The Great Gatsby", query:"Lana Del Rey Young and Beautiful", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"weeknd-save", title:"Save Your Tears", artist:"The Weeknd", album:"After Hours", query:"The Weeknd Save Your Tears", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-west", title:"West Coast", artist:"Lana Del Rey", album:"Ultraviolence", query:"Lana Del Rey West Coast", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"weeknd-hills", title:"The Hills", artist:"The Weeknd", album:"Beauty Behind the Madness", query:"The Weeknd The Hills", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-video", title:"Video Games", artist:"Lana Del Rey", album:"Born to Die", query:"Lana Del Rey Video Games", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"weeknd-die", title:"Die For You", artist:"The Weeknd", album:"Starboy", query:"The Weeknd Die For You", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-brooklyn", title:"Brooklyn Baby", artist:"Lana Del Rey", album:"Ultraviolence", query:"Lana Del Rey Brooklyn Baby", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"weeknd-call", title:"Call Out My Name", artist:"The Weeknd", album:"My Dear Melancholy,", query:"The Weeknd Call Out My Name", cover:"", previewUrl:"", duration:"", liked:false },
+  { id:"lana-heaven", title:"Say Yes to Heaven", artist:"Lana Del Rey", album:"Single", query:"Lana Del Rey Say Yes to Heaven", cover:"", previewUrl:"", duration:"", liked:false }
+];
+
+const tracks = [...initialTracks];
+const audio = document.getElementById("audio");
+let currentTrack = null;
+let currentQueue = [];
+let currentIndex = -1;
+let shuffle = false;
+let repeat = false;
+let toastTimer;
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2,"0")}`;
+}
+function trackCover(track) {
+  return track.cover || `https://placehold.co/120x120/21182b/e5c9ff?text=${encodeURIComponent(track.artist === "The Weeknd" ? "W" : "L")}`;
+}
+function renderTrackRows(list, targetId) {
+  const target = document.getElementById(targetId);
+  if (!list.length) {
+    target.innerHTML = `<div class="empty-state">Nothing here yet. Tap the ♡ on a track to save it.</div>`;
+    return;
+  }
+  target.innerHTML = list.map(track => `
+    <div class="track-row ${currentTrack?.id === track.id ? "playing" : ""}" data-track-id="${escapeHTML(track.id)}">
+      <img class="track-cover" src="${trackCover(track)}" alt="" loading="lazy">
+      <div class="track-meta"><strong>${escapeHTML(track.title)}</strong><span>${escapeHTML(track.artist)}</span></div>
+      <span class="track-album">${escapeHTML(track.album)}</span>
+      <div class="row-actions">
+        <button class="row-play" data-action="play" title="Play">${currentTrack?.id === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
+        <button class="row-like ${track.liked ? "liked" : ""}" data-action="like" title="Like">${track.liked ? "♥" : "♡"}</button>
+      </div>
+    </div>`).join("");
+}
+function refreshLists() {
+  renderTrackRows(tracks, "homeTracks");
+  renderTrackRows(tracks, "libraryTracks");
+  renderTrackRows(tracks.filter(t => t.liked), "likedTracks");
+  const activeArtist = $("#artistHero").dataset.artist;
+  if (activeArtist) renderTrackRows(tracks.filter(t => t.artist === activeArtist), "artistTracks");
+}
+function renderSearchResults(query) {
+  const normalized = query.trim().toLowerCase();
+  const results = normalized ? tracks.filter(t => `${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(normalized)) : tracks;
+  $("#searchHeading").textContent = normalized ? `Results for “${query}”` : "Made for you";
+  $("#searchCount").textContent = `${results.length} ${results.length === 1 ? "track" : "tracks"}`;
+  renderTrackRows(results, "searchTracks");
+}
+function updatePlayer() {
+  if (!currentTrack) return;
+  $("#nowTitle").textContent = currentTrack.title;
+  $("#nowArtist").textContent = currentTrack.artist;
+  $("#playerCover").style.backgroundImage = `url("${trackCover(currentTrack)}")`;
+  $("#playerCover").textContent = "";
+  $("#playerLike").textContent = currentTrack.liked ? "♥" : "♡";
+  $("#playerLike").classList.toggle("liked", currentTrack.liked);
+  $("#playBtn").textContent = audio.paused ? "▶" : "Ⅱ";
+  refreshLists();
+}
+async function playTrack(track, queue = tracks) {
+  if (!track) return;
+  currentQueue = queue.length ? queue : tracks;
+  currentIndex = currentQueue.findIndex(t => t.id === track.id);
+  if (currentTrack?.id === track.id && audio.src) {
+    if (audio.paused) audio.play().catch(() => showToast("Could not start playback. Try again."));
+    else audio.pause();
+    updatePlayer();
+    return;
+  }
+  currentTrack = track;
+  updatePlayer();
+  if (!track.previewUrl) {
+    showToast("Loading a 30-second music preview…");
+    await fetchPreview(track);
+  }
+  if (!track.previewUrl) {
+    showToast("Preview unavailable here. Try another track.");
+    updatePlayer();
+    return;
+  }
+  audio.src = track.previewUrl;
+  audio.load();
+  try {
+    await audio.play();
+    updatePlayer();
+  } catch (error) {
+    showToast("Press play to start the preview.");
+    updatePlayer();
+  }
+}
+async function fetchPreview(track) {
+  try {
+    const endpoint = `https://itunes.apple.com/search?term=${encodeURIComponent(track.query || `${track.artist} ${track.title}`)}&entity=song&limit=8`;
+    const response = await fetch(endpoint);
+    if (!response.ok) throw new Error("Preview search failed");
+    const data = await response.json();
+    const artist = track.artist.toLowerCase();
+    const title = track.title.toLowerCase().replace(/[^\w\s]/g, "");
+    const match = (data.results || []).find(item =>
+      (item.artistName || "").toLowerCase().includes(artist) &&
+      (item.trackName || "").toLowerCase().replace(/[^\w\s]/g, "").includes(title)
+    ) || (data.results || []).find(item => (item.artistName || "").toLowerCase().includes(artist));
+    if (match) {
+      track.previewUrl = match.previewUrl || "";
+      track.cover = (match.artworkUrl100 || "").replace("100x100bb", "400x400bb");
+      track.album = match.collectionName || track.album;
+      track.duration = match.trackTimeMillis ? match.trackTimeMillis / 1000 : 30;
+      refreshLists();
+      if (currentTrack?.id === track.id) {
+        $("#playerCover").style.backgroundImage = `url("${trackCover(track)}")`;
+      }
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+}
+function playFromList(list, index = 0) {
+  if (!list.length) return;
+  currentQueue = list;
+  currentIndex = index;
+  playTrack(list[index], list);
+}
+function nextTrack(direction = 1) {
+  if (!currentQueue.length) currentQueue = tracks;
+  if (shuffle && direction === 1) currentIndex = Math.floor(Math.random() * currentQueue.length);
+  else currentIndex = (currentIndex + direction + currentQueue.length) % currentQueue.length;
+  playTrack(currentQueue[currentIndex], currentQueue);
+}
+function showView(view) {
+  $$(".view").forEach(section => section.classList.remove("active-view"));
+  const target = document.getElementById(`${view}View`) || $("#homeView");
+  target.classList.add("active-view");
+  $$(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  $("#sidebar").classList.remove("open");
+}
+function showArtist(artist) {
+  const isLana = artist === "Lana Del Rey";
+  const hero = $("#artistHero");
+  hero.className = `artist-hero ${isLana ? "lana-hero" : ""}`;
+  hero.dataset.artist = artist;
+  hero.innerHTML = `<div class="eyebrow">✦ ARTIST SPOTLIGHT</div><h1>${escapeHTML(artist)}</h1><p>${isLana ? "Dream pop • Indie • Cinematic soul" : "Alternative R&B • Pop • After-hours energy"}</p>`;
+  renderTrackRows(tracks.filter(t => t.artist === artist), "artistTracks");
+  $("#playArtistButton").onclick = () => playFromList(tracks.filter(t => t.artist === artist));
+  showView("artist");
+}
+function toggleLike(track) {
+  track.liked = !track.liked;
+  updatePlayer();
+  if (track.liked) showToast("Added to your liked songs ♥");
+  else showToast("Removed from liked songs");
+}
+function handleTrackAction(event) {
+  const row = event.target.closest(".track-row");
+  if (!row) return;
+  const track = tracks.find(t => t.id === row.dataset.trackId);
+  if (!track) return;
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (action === "like") toggleLike(track);
+  else playTrack(track, tracks);
+}
+document.addEventListener("click", event => {
+  if (event.target.closest(".track-list")) handleTrackAction(event);
+  const nav = event.target.closest("[data-view]");
+  if (nav) showView(nav.dataset.view);
+  const artistCard = event.target.closest("[data-artist]");
+  if (artistCard) showArtist(artistCard.dataset.artist);
+  const libraryChip = event.target.closest("[data-library]");
+  if (libraryChip) {
+    $$(".chip").forEach(c => c.classList.toggle("active", c === libraryChip));
+    const filter = libraryChip.dataset.library;
+    renderTrackRows(filter === "all" ? tracks : tracks.filter(t => t.artist === (filter === "weeknd" ? "The Weeknd" : "Lana Del Rey")), "libraryTracks");
+  }
+  const mood = event.target.closest("[data-mood]");
+  if (mood) {
+    const list = mood.dataset.mood === "dreamy" ? tracks.filter(t => t.artist === "Lana Del Rey") :
+      mood.dataset.mood === "intense" ? tracks.filter(t => t.artist === "The Weeknd") : tracks;
+    playFromList(list);
+    showToast(`Your ${mood.querySelector("strong").textContent.toLowerCase()} mix is ready`);
+  }
+});
+$("#mixButton").addEventListener("click", () => playFromList(tracks));
+$("#searchInput").addEventListener("input", event => renderSearchResults(event.target.value));
+$("#searchInput").addEventListener("keydown", event => { if (event.key === "Enter") renderSearchResults(event.target.value); });
+$("#playBtn").addEventListener("click", () => {
+  if (!currentTrack) { playFromList(tracks); return; }
+  if (!audio.src && currentTrack) { playTrack(currentTrack, currentQueue); return; }
+  if (audio.paused) audio.play().catch(() => showToast("Preview unavailable. Choose another track."));
+  else audio.pause();
+  updatePlayer();
+});
+$("#nextBtn").addEventListener("click", () => nextTrack(1));
+$("#prevBtn").addEventListener("click", () => {
+  if (audio.currentTime > 3) audio.currentTime = 0;
+  else nextTrack(-1);
+});
+$("#shuffleBtn").addEventListener("click", () => {
+  shuffle = !shuffle;
+  $("#shuffleBtn").classList.toggle("active", shuffle);
+  showToast(shuffle ? "Shuffle on" : "Shuffle off");
+});
+$("#repeatBtn").addEventListener("click", () => {
+  repeat = !repeat;
+  audio.loop = repeat;
+  $("#repeatBtn").classList.toggle("active", repeat);
+  showToast(repeat ? "Repeat on" : "Repeat off");
+});
+$("#playerLike").addEventListener("click", () => { if (currentTrack) toggleLike(currentTrack); });
+$("#progress").addEventListener("input", event => {
+  if (Number.isFinite(audio.duration)) audio.currentTime = (event.target.value / 100) * audio.duration;
+});
+$("#volume").addEventListener("input", event => audio.volume = Number(event.target.value));
+audio.volume = 0.75;
+audio.addEventListener("timeupdate", () => {
+  $("#currentTime").textContent = formatTime(audio.currentTime);
+  $("#duration").textContent = formatTime(audio.duration);
+  $("#progress").value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+});
+audio.addEventListener("play", updatePlayer);
+audio.addEventListener("pause", updatePlayer);
+audio.addEventListener("ended", () => { if (!repeat) nextTrack(1); });
+$("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$("#backBtn").addEventListener("click", () => showView("home"));
+$("#forwardBtn").addEventListener("click", () => showView("library"));
+
+// Fetch legal short previews and real cover art from Apple's public iTunes Search API.
+async function loadTrackMetadata() {
+  for (const track of tracks) {
+    await fetchPreview(track);
+  }
+  refreshLists();
+}
+renderTrackRows(tracks, "homeTracks");
+renderTrackRows(tracks, "libraryTracks");
+renderSearchResults("");
+loadTrackMetadata();
+
+  </script>
+</body>
+</html>
